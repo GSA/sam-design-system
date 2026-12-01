@@ -3,6 +3,7 @@
     <ng-template #sdsHeaderCell>{{column.label}}</ng-template>
     <ng-template #sdsCell let-element="element">
       <button
+        type="button"
         class="usa-button usa-button--unstyled text-secondary-dark"
         *ngIf="column.onClick; else noClick"
         (click)="column.onClick(element, parentFieldConfig)"
