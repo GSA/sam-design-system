@@ -97,6 +97,44 @@ describe('Formly Field button Component', () => {
       buttonField.nativeElement.click();
       buttonField.nativeElement.dispatchEvent(new Event('onClick'));
     });
+
+    it('should not submit the parent form when clicked', () => {
+      testComponentButtons.fields = [
+        {
+          key: 'showExtension',
+          type: 'button',
+          props: { text: 'Show Extension' },
+        },
+      ];
+      const fixture = createTestComponent(
+        '<form [formGroup]="form" (ngSubmit)="onSubmit()"><formly-form [form]="form" [fields]="fields" [model]="model"></formly-form></form>',
+      );
+      const button: HTMLButtonElement = fixture.nativeElement.querySelector('.usa-button');
+
+      button.click();
+
+      expect(fixture.componentInstance.submitCount).toBe(0);
+    });
+
+    it('should still call props.onClick when clicked inside a form', () => {
+      const onClick = vi.fn();
+      testComponentButtons.fields = [
+        {
+          key: 'showExtension',
+          type: 'button',
+          props: { text: 'Show Extension', onClick },
+        },
+      ];
+      const fixture = createTestComponent(
+        '<form [formGroup]="form" (ngSubmit)="onSubmit()"><formly-form [form]="form" [fields]="fields" [model]="model"></formly-form></form>',
+      );
+      const button: HTMLButtonElement = fixture.nativeElement.querySelector('.usa-button');
+
+      button.click();
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(onClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent);
+    });
   });
 });
 
@@ -112,4 +150,9 @@ class TestComponent {
   form: UntypedFormGroup = testComponentButtons.form;
   model = testComponentButtons.model || {};
   options = testComponentButtons.options;
+  submitCount = 0;
+
+  onSubmit() {
+    this.submitCount++;
+  }
 }
