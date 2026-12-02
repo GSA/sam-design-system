@@ -178,33 +178,33 @@ test('components rxjs peer matches the ngx-toastr 20 minimum', () => {
   assert.equal(readJson(LIB_MANIFESTS.components).peerDependencies.rxjs, '^7.8.2');
 });
 
-test('root and all three libraries maintain lockstep 21.0.2 versioning', () => {
-  assert.equal(rootPackageJson.version, '21.0.2', 'root package.json version must be 21.0.2');
+test('root and all three libraries maintain lockstep 21.1.0 versioning', () => {
+  assert.equal(rootPackageJson.version, '21.1.0', 'root package.json version must be 21.1.0');
 
   for (const [lib, manifestPath] of Object.entries(LIB_MANIFESTS)) {
     const manifest = readJson(manifestPath);
-    assert.equal(manifest.version, '21.0.2', `expected ${lib} manifest version to be 21.0.2, got ${manifest.version}`);
+    assert.equal(manifest.version, '21.1.0', `expected ${lib} manifest version to be 21.1.0, got ${manifest.version}`);
   }
 });
 
-test('internal @gsa-sam peer ranges point at the lockstep 21.0.2 version', () => {
+test('internal @gsa-sam peer ranges point at the lockstep 21.1.0 version', () => {
   const samMaterialExtensionsManifest = readJson(LIB_MANIFESTS['sam-material-extensions']);
   assert.equal(
     samMaterialExtensionsManifest.peerDependencies['@gsa-sam/components'],
-    '^21.0.2',
-    'sam-material-extensions must peer @gsa-sam/components at ^21.0.2',
+    '^21.1.0',
+    'sam-material-extensions must peer @gsa-sam/components at ^21.1.0',
   );
 
   const samFormlyManifest = readJson(LIB_MANIFESTS['sam-formly']);
   assert.equal(
     samFormlyManifest.peerDependencies['@gsa-sam/components'],
-    '^21.0.2',
-    'sam-formly must peer @gsa-sam/components at ^21.0.2',
+    '^21.1.0',
+    'sam-formly must peer @gsa-sam/components at ^21.1.0',
   );
   assert.equal(
     samFormlyManifest.peerDependencies['@gsa-sam/sam-material-extensions'],
-    '^21.0.2',
-    'sam-formly must peer @gsa-sam/sam-material-extensions at ^21.0.2',
+    '^21.1.0',
+    'sam-formly must peer @gsa-sam/sam-material-extensions at ^21.1.0',
   );
 });
 
