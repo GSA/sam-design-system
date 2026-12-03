@@ -12,7 +12,6 @@ test('Pages publisher uses trusted master and a bounded sparse storage read', ()
   );
   for (const required of [
     "workflows: ['Deploy PRs']",
-    'checkout-ref: master',
     'filter: blob:none',
     'fetch-depth: 1',
     'sparse-checkout-cone-mode: false',
@@ -25,6 +24,10 @@ test('Pages publisher uses trusted master and a bounded sparse storage read', ()
     assert.ok(workflow.includes(required), `Missing publication contract: ${required}`);
   }
   assert.ok(!workflow.includes('JamesIves/'));
+  const build = fs.readFileSync(new URL('../.github/workflows/build.yml', import.meta.url), 'utf8');
+  // A caller-supplied checkout ref in a reusable build is a CodeQL cache-poisoning finding.
+  assert.ok(!/ref:\s*\$\{\{\s*inputs\./.test(build), 'build.yml must not check out a caller-supplied ref');
+  assert.ok(!workflow.includes('head_sha'), 'privileged publisher must not check out the PR head');
   assert.ok(!workflow.includes('contents: write'));
   for (const action of ['configure-pages', 'upload-pages-artifact', 'deploy-pages']) {
     assert.match(workflow, new RegExp(`actions/${action}@[a-f0-9]{40} # v`));

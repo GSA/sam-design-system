@@ -5,10 +5,6 @@ on:
       pr-number:
         required: false
         type: string
-      checkout-ref:
-        required: false
-        type: string
-        default: ''
 
 permissions:
   contents: read
@@ -19,8 +15,9 @@ jobs:
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # Default ref: the PR merge commit, or the master SHA for push/dispatch/workflow_run.
+        # No caller-supplied ref, so privileged callers never build untrusted code.
         with:
-          ref: ${{ inputs.checkout-ref }}
           persist-credentials: false
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
