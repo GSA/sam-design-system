@@ -206,4 +206,84 @@ describe('Tabs Formly Field Component', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.model.keyword.keywordTextarea).toBe('');
   });
+
+  it('marks the edited control and form dirty when Search commits', async () => {
+    fixture.debugElement.queryAll(By.css('.sds-tabs__item'))[1].nativeElement.click();
+    fixture.detectChanges();
+    const textarea: HTMLTextAreaElement = fixture.debugElement.query(By.css('textarea')).nativeElement;
+    textarea.value = 'rental';
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.form.dirty).toBe(false);
+
+    fixture.debugElement.query(By.css('button[aria-label="Search"]')).nativeElement.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.form.get('keyword.keywordTextarea').dirty).toBe(true);
+    expect(fixture.componentInstance.form.dirty).toBe(true);
+  });
+
+  it('commits pending input inside a keyed nested group when Search is clicked', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      declarations: [TestComponent, FormlyTabsWrapperComponent],
+      imports: [NoopAnimationsModule, FormsModule, ReactiveFormsModule, SdsTabsModule, SdsFormlyModule, FormlyModule],
+    });
+    const fields = getTabsFieldConfig();
+    fields[0].fieldGroup[1].fieldGroup.splice(1, 0, {
+      key: 'advanced',
+      fieldGroup: [{ key: 'notes', type: SdsFormlyTypes.TEXTAREA, id: 'advancedNotes' }],
+    });
+    testComponentInputs = { form: new UntypedFormGroup({}), options: {}, model: {}, fields };
+    fixture = createTestComponent(
+      '<formly-form [form]="form" [fields]="fields" [model]="model" [options]="options"></formly-form>',
+    );
+    fixture.debugElement.queryAll(By.css('.sds-tabs__item'))[1].nativeElement.click();
+    fixture.detectChanges();
+
+    const notes: HTMLTextAreaElement = fixture.debugElement.query(By.css('#advancedNotes')).nativeElement;
+    notes.value = 'nested value';
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.model.keyword.advanced?.notes).toBeUndefined();
+
+    fixture.debugElement.query(By.css('button[aria-label="Search"]')).nativeElement.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.model.keyword.advanced.notes).toBe('nested value');
+  });
+
+  describe('inside an enclosing form', () => {
+    beforeEach(() => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        declarations: [TestComponent, FormlyTabsWrapperComponent],
+        imports: [NoopAnimationsModule, FormsModule, ReactiveFormsModule, SdsTabsModule, SdsFormlyModule, FormlyModule],
+      });
+      testComponentInputs = { form: new UntypedFormGroup({}), options: {}, model: {}, fields: getTabsFieldConfig() };
+      fixture = createTestComponent(
+        '<form [formGroup]="form"><formly-form [form]="form" [fields]="fields" [model]="model" [options]="options" (modelChange)="onModelChange($event)"></formly-form></form>',
+      );
+    });
+
+    const typeInEditor = async (text: string) => {
+      fixture.debugElement.queryAll(By.css('.sds-tabs__item'))[1].nativeElement.click();
+      fixture.detectChanges();
+      const textarea: HTMLTextAreaElement = fixture.debugElement.query(By.css('textarea')).nativeElement;
+      textarea.value = text;
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      return textarea;
+    };
+
+    it('does not commit pending editor input when a tab header is clicked', async () => {
+      await typeInEditor('rental AND property');
+      fixture.debugElement.queryAll(By.css('.sds-tabs__item'))[0].nativeElement.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.model.keyword.keywordTextarea).toBeUndefined();
+    });
+  });
 });

@@ -1,6 +1,7 @@
 <div role="tablist" [attr.class]="tabClass">
   <button
     *ngFor="let tabPanel of tabPanels"
+    type="button"
     role="tab"
     class="sds-tabs__item"
     [attr.aria-selected]="tabPanel.selected"

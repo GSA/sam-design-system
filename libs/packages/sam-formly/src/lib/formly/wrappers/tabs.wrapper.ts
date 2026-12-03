@@ -93,14 +93,21 @@ export class FormlyTabsWrapperComponent extends FieldWrapper implements OnInit, 
    * @param fieldConfig - The field config whose form control need to be updated
    */
   updateFieldModel(fieldConfig: FormlyFieldConfig) {
-    // Manual update each form in formly field
-    Object.keys(fieldConfig.form.controls).forEach((field) => {
-      const control: any = fieldConfig.form.get(field);
-      if (control._pendingChange) {
-        control.setValue(control._pendingValue);
-        control.markAsTouched();
-      }
-    });
+    // Commit every pending control in this tab, including those inside keyed nested groups.
+    const commit = (fields: FormlyFieldConfig[] = []) => {
+      fields.forEach((child) => {
+        const control: any = child.formControl;
+        if (control && !child.fieldGroup && control._pendingChange) {
+          if (control._pendingDirty) {
+            control.markAsDirty();
+          }
+          control.setValue(control._pendingValue);
+          control.markAsTouched();
+        }
+        commit(child.fieldGroup);
+      });
+    };
+    commit(fieldConfig.fieldGroup);
   }
 
   // onModelChange(fieldConfig: FormlyFieldConfig) {
