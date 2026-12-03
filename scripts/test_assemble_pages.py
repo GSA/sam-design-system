@@ -63,6 +63,13 @@ class AssemblePagesTest(unittest.TestCase):
         self.assemble()
         self.assertEqual(list(self.output.rglob('*.map')), [])
 
+    def test_source_maps_do_not_count_against_budget(self):
+        # master 6 + pr-1 7 + pr-2 7 = 20 bytes published; maps are deleted before publishing.
+        (self.storage / 'pr-preview/pr-1/bundle.js.map').write_text('x' * 90)
+        self.assemble(budget=20)
+        self.assertTrue((self.output / 'pr-preview/pr-1/index.html').exists())
+        self.assertTrue((self.output / 'pr-preview/pr-2/index.html').exists())
+
     def test_symlink_preview_skipped_not_fatal(self):
         (self.storage / 'pr-preview/pr-1/link').symlink_to(self.master / 'index.html')
         self.assemble()

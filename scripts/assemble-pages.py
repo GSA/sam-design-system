@@ -30,12 +30,14 @@ def tree_dirs(ref):
 
 
 def size(path):
+    """Published bytes under path; source maps are validated but not counted (assembly deletes them)."""
     total = 0
     for entry in path.rglob('*'):
         if entry.is_symlink():
             raise ValueError(f'Symlinks are not permitted in Pages artifacts: {entry}')
         if entry.is_file():
-            total += entry.stat().st_size
+            if entry.suffix != '.map':
+                total += entry.stat().st_size
         elif not entry.is_dir():
             raise ValueError(f'Unsupported file: {entry}')
     return total
