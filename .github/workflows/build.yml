@@ -15,6 +15,10 @@ jobs:
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # Default ref: the PR merge commit, or the master SHA for push/dispatch/workflow_run.
+        # No caller-supplied ref, so privileged callers never build untrusted code.
+        with:
+          persist-credentials: false
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -24,13 +28,17 @@ jobs:
         run: npm ci
       - name: Generate API docs (apidoc)
         run: npm run demo:docs
-      - name: Build Stackblitz HTMLs
+      # Preview links use the published master examples instead of copying ~263 MB.
+      - name: Build Stackblitz HTMLs (master only)
+        if: inputs.pr-number == ''
         run: npm run demo:stackblitzes
       - name: Build Storybook Assets
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
           pr: ${{ inputs.pr-number }}
-        run: GH_PAGES=true PR=$pr npm run build-storybook
+        run: GH_PAGES=true PR="$pr" npm run build-storybook
+      - name: Remove source maps (not required to serve Storybook)
+        run: find storybook-static -type f -name '*.map' -delete
       - name: Add .nojekyll file to allow for node_modules to be included in bundle
         run: touch storybook-static/.nojekyll
       - name: Archive Storybook Assets

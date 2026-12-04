@@ -95,6 +95,10 @@ export function createCodePreviewTabData(
   };
 }
 
+// Set only by Storybook's webpack config; other consumers retain relative links.
+declare const __STACKBLITZ_MASTER_BASE__: string;
+
 export function generateStackblitzLink(componentName: string, demoName: string) {
-  return `./assets/stackblitzes/${componentName}/${componentName}-${demoName}/stackblitz.html`;
+  const base = typeof __STACKBLITZ_MASTER_BASE__ === 'undefined' ? '' : __STACKBLITZ_MASTER_BASE__;
+  return `${base || './'}assets/stackblitzes/${componentName}/${componentName}-${demoName}/stackblitz.html`;
 }
