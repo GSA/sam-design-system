@@ -1,4 +1,5 @@
 const path = require('path');
+const webpack = require('webpack');
 
 module.exports = {
   stories: ['../libs/documentation/**/*.stories.ts'],
@@ -19,9 +20,18 @@ module.exports = {
   },
 
   webpackFinal: async (config) => {
+    config.plugins.push(
+      new webpack.DefinePlugin({
+        // PRs omit generated examples; StackBlitz always uses published master.
+        __STACKBLITZ_MASTER_BASE__: JSON.stringify(
+          process.env.GH_PAGES && (process.env.pr || process.env.PR) ? '/sam-design-system/' : '',
+        ),
+      }),
+    );
     if (process.env.GH_PAGES) {
-      const assetsPath = process.env.pr
-        ? `/sam-design-system/pr-preview/pr-${process.env.pr}/assets/`
+      const prNumber = process.env.pr || process.env.PR;
+      const assetsPath = prNumber
+        ? `/sam-design-system/pr-preview/pr-${prNumber}/assets/`
         : `/sam-design-system/assets/`;
       config.module.rules.push({
         test: /.scss$/,
