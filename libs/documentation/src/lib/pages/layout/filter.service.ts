@@ -29,7 +29,6 @@ export class FilterService {
     //     hideOptional: true,
     //     tabClass: 'sds-tabs--formly',
     //   },
-    //   fieldArray: {
     //   fieldGroup: [
     //     tab 1
     //     {
@@ -117,7 +116,6 @@ export class FilterService {
     //       ],
     //     },
     //   ],
-    //   },
     // },
 
     {

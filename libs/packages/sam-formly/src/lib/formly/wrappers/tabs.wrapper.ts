@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FieldWrapper, FormlyFieldConfig } from '@ngx-formly/core';
 import { Subscription } from 'rxjs';
 
@@ -15,14 +15,14 @@ import { Subscription } from 'rxjs';
           [(selectedTab)]="props.selectedTab"
         >
           <sds-tab-panel *ngFor="let fieldConfig of field.fieldGroup" [tabHeader]="fieldConfig.props?.tabHeader">
-            <formly-form [fields]="[fieldConfig]" [model]="model"> </formly-form>
+            <formly-field [field]="fieldConfig"></formly-field>
           </sds-tab-panel>
         </sds-tabs>
       </ng-container>
 
       <ng-template #singleField>
         <div class="padding-left-2 padding-right-2 padding-bottom-1">
-          <formly-form [fields]="field.fieldGroup" [model]="model"></formly-form>
+          <formly-field *ngFor="let fieldConfig of field.fieldGroup" [field]="fieldConfig"></formly-field>
         </div>
       </ng-template>
     </div>
@@ -35,10 +35,6 @@ export class FormlyTabsWrapperComponent extends FieldWrapper implements OnInit, 
   toDestroy: Subscription = new Subscription();
 
   ngOnInit() {
-    // if (!this.field.fieldArray || !this.field.fieldArray['fieldGroup']) {
-    //   throw new Error('Please define contents of keywords through a fieldGroup within the fieldArray property');
-    // }
-
     // this._initialModel = this.model && this.model[this.key as string] ? { ...this.model[this.key as string] } : {};
     if (this.field && this.field.fieldGroup) {
       this.field.fieldGroup.forEach((fieldConfig: FormlyFieldConfig) => {
@@ -78,7 +74,12 @@ export class FormlyTabsWrapperComponent extends FieldWrapper implements OnInit, 
           this.updateFieldModel(fieldConfig);
         };
       }
-      field.modelOptions = { updateOn: 'submit' };
+      field.modelOptions = { ...field.modelOptions, updateOn: 'submit' };
+      // Formly has already created these controls before the wrapper initializes.
+      // Keep the existing control (and its subscriptions), but defer input updates until Search.
+      if (field.formControl) {
+        (field.formControl as typeof field.formControl & { _updateOn: string })._updateOn = 'submit';
+      }
     });
   }
 
@@ -92,14 +93,21 @@ export class FormlyTabsWrapperComponent extends FieldWrapper implements OnInit, 
    * @param fieldConfig - The field config whose form control need to be updated
    */
   updateFieldModel(fieldConfig: FormlyFieldConfig) {
-    // Manual update each form in formly field
-    Object.keys(fieldConfig.form.controls).forEach((field) => {
-      const control: any = fieldConfig.form.get(field);
-      if (control._pendingValue) {
-        control.setValue(control._pendingValue);
-        control.markAsTouched();
-      }
-    });
+    // Commit every pending control in this tab, including those inside keyed nested groups.
+    const commit = (fields: FormlyFieldConfig[] = []) => {
+      fields.forEach((child) => {
+        const control: any = child.formControl;
+        if (control && !child.fieldGroup && control._pendingChange) {
+          if (control._pendingDirty) {
+            control.markAsDirty();
+          }
+          control.setValue(control._pendingValue);
+          control.markAsTouched();
+        }
+        commit(child.fieldGroup);
+      });
+    };
+    commit(fieldConfig.fieldGroup);
   }
 
   // onModelChange(fieldConfig: FormlyFieldConfig) {

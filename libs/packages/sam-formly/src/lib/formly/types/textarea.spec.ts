@@ -109,6 +109,32 @@ describe('Formly Input Component', () => {
     expect(characterCountText.innerText.trim()).toBe('45 characters left');
   });
 
+  it('should update character count while typing when model updates are deferred until submit', () => {
+    const componentInstance = fixture.componentInstance;
+    componentInstance.fields = [
+      {
+        key: 'text',
+        type: 'textarea',
+        id: 'testDeferredCount',
+        modelOptions: { updateOn: 'submit' },
+        props: { maxLength: 50 },
+      },
+    ];
+    componentInstance.model = {};
+    fixture.detectChanges();
+
+    const textarea: HTMLTextAreaElement = fixture.debugElement.query(By.css('textarea')).nativeElement;
+    textarea.value = 'Hello';
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(componentInstance.model.text).toBeUndefined();
+    const characterCountText: HTMLSpanElement = fixture.debugElement.query(
+      By.css('#testDeferredCount-character-count'),
+    ).nativeElement;
+    expect(characterCountText.innerText.trim()).toBe('45 characters left');
+  });
+
   it('should truncate value when initial value is greate than max length', () => {
     const componentInstance = fixture.componentInstance;
     componentInstance.fields = [

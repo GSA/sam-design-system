@@ -21,6 +21,7 @@ import { FieldType, FieldTypeConfig } from '@ngx-formly/core';
         [placeholder]="props.placeholder"
         [formlyAttributes]="field"
         (ngModelChange)="valueChange($event)"
+        (input)="updateCharactersRemaining(textarea.value)"
       >
       </textarea>
       <span [attr.id]="id + '-character-count'" class="usa-hint" aria-live="polite">
@@ -70,6 +71,16 @@ export class FormlyFieldTextAreaComponent extends FieldType<FieldTypeConfig> imp
     const truncatedValue = initialValue.substring(0, this.props.maxLength);
     this.formControl.setValue(truncatedValue);
     this.charactersRemaining = this.props.maxLength - truncatedValue.length;
+  }
+
+  /**
+   * Keeps the counter live while typing, even when the model update is deferred
+   * (for example `modelOptions.updateOn: 'submit'` inside a tabs Search Editor).
+   */
+  updateCharactersRemaining(value: string) {
+    if (this.props.maxLength && value != null) {
+      this.charactersRemaining = Math.max(0, this.props.maxLength - value.length);
+    }
   }
 
   valueChange(value: string) {
