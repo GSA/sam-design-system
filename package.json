@@ -132,7 +132,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "4.1.12",
     "angular-eslint": "21.4.0",
-    "ejs": "7.0.1",
+    "ejs": "7.0.2",
     "eslint": "10.16.0",
     "eslint-plugin-storybook": "10.6.10",
     "github-release-notes": "^0.17.0",
