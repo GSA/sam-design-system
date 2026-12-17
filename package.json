@@ -103,7 +103,7 @@
     "@popperjs/core": "^2.11.8",
     "@types/qs": "^6.9.5",
     "accessible-html5-video-player": "^1.0.6",
-    "ckeditor5": "48.5.3",
+    "ckeditor5": "49.0.0",
     "core-js": "^3.51.0",
     "dompurify": "^3.5.1",
     "fs-extra": "^11.4.1",
