@@ -152,8 +152,8 @@ test('CKEditor and its Angular integration upgrade together in root dependencies
   const componentsManifest = readJson(LIB_MANIFESTS.components);
   const lockfile = readJson('package-lock.json');
   for (const [name, version] of Object.entries({
-    ckeditor5: '48.5.3',
-    '@ckeditor/ckeditor5-angular': '11.2.0',
+    ckeditor5: '49.0.0',
+    '@ckeditor/ckeditor5-angular': '12.0.0',
   })) {
     assert.equal(rootPackageJson.dependencies[name], version);
     assert.equal(componentsManifest.peerDependencies[name], `^${version}`);
