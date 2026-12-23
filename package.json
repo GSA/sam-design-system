@@ -147,7 +147,7 @@
     "storybook": "^10.6.10",
     "string-replace-loader": "^3.1.0",
     "ts-node": "~10.9.2",
-    "typescript-eslint": "8.75.0",
+    "typescript-eslint": "8.76.0",
     "vitest": "4.1.12"
   }
 }
